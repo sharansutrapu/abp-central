@@ -465,11 +465,11 @@ jobs:
         run: |
           terraform-docs --config "${TFDOCS_CONFIG_RESOLVED_PATH}" --lockfile=false ./
           git add -N README.md
-          DIFF=$(git diff --compact-summary 2>&1)
+          DIFF=$(git diff --compact-summary -- README.md '*/README.md' 2>&1)
           if [ -n "$DIFF" ]; then
             delim="EOF_$(openssl rand -hex 8)"
             { echo "tfdocs_diff<<$delim"; echo "$DIFF"; echo "$delim"; } >> "$GITHUB_ENV"
-            echo "::error::terraform-docs diff detected — README.md is out of date"
+            echo "::error::terraform-docs diff detected:%0A${DIFF//$'\n'/%0A}"
             exit 1
           fi
 
